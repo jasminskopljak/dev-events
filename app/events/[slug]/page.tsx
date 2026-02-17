@@ -1,5 +1,6 @@
 import {notFound} from "next/navigation";
 import Image from "next/image";
+import BookEvent from "@/components/BookEvent";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
@@ -28,6 +29,8 @@ const EventTags = ({ tags }: { tags: string[] }) => (
     ))}
   </div>
 )
+
+const bookings = 10;
 
 const EventDetailsPage = async ({ params }: { params: Promise<{ slug: string}> }) => {
   const { slug } = await params;
@@ -91,7 +94,20 @@ const EventDetailsPage = async ({ params }: { params: Promise<{ slug: string}> }
         </div>
         {/* Booking form  */}
         <aside className="booking">
-          <p className="text-lg font-semibold">Book Event</p>
+          <div className="signup-card">
+            <h2>Book Your Spot</h2>
+            {bookings > 0 ? (
+              <p className="text-sm">
+                Join {bookings} people and book your spot now!
+              </p>
+            ) : (
+              <p className="text-sm">
+                Be the first to book your spot!
+              </p>
+            )}
+
+            <BookEvent />
+          </div>
         </aside>
       </div>
     </section>
