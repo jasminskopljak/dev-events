@@ -1,14 +1,16 @@
 import {notFound} from "next/navigation";
 import Image from "next/image";
+import {Suspense} from "react";
 import BookEvent from "@/components/BookEvent";
 import {IEvent} from "@/database";
 import {getSimilarEventsBySlug} from "@/lib/actions/event.actions";
 import EventCard from "@/components/EventCard";
+import {cacheLife} from "next/cache";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
 const EventDetailsItem = ({ icon, alt, label }: { icon: string; alt: string; label: string }) => (
-  <div className="flex-row-gap-2 items-center" id="event-details-item">
+  <div className="flex-row-gap-2 items-center">
     <Image src={icon} alt={alt} width={17} height={17} />
     <p>{label}</p>
   </div>
@@ -33,7 +35,9 @@ const EventTags = ({ tags }: { tags: string[] }) => (
   </div>
 )
 
-const EventDetailsPage = async ({ params }: { params: Promise<{ slug: string}> }) => {
+const EventDetails = async ({ params }: { params: Promise<{ slug: string}> }) => {
+  'use cache';
+  cacheLife("hours");
   const { slug } = await params;
   let event;
   try {
@@ -56,7 +60,7 @@ const EventDetailsPage = async ({ params }: { params: Promise<{ slug: string}> }
   }
 
   if (!event) return notFound();
-  const { description, image, overview, date, time, location, mode, agenda, audience, tags, organizer } = event;
+  const { _id: id, description, image, overview, date, time, location, mode, agenda, audience, tags, organizer } = event;
 
   const bookings = 10;
   const similarEvents: IEvent[] = await getSimilarEventsBySlug(slug);
@@ -110,7 +114,7 @@ const EventDetailsPage = async ({ params }: { params: Promise<{ slug: string}> }
               </p>
             )}
 
-            <BookEvent />
+            <BookEvent eventId={id} slug={slug}  />
           </div>
         </aside>
       </div>
@@ -126,4 +130,13 @@ const EventDetailsPage = async ({ params }: { params: Promise<{ slug: string}> }
     </section>
   )
 }
+
+const EventDetailsPage = ({ params }: { params: Promise<{ slug: string }> }) => {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <EventDetails params={params} />
+    </Suspense>
+  )
+}
+
 export default EventDetailsPage
